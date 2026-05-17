@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Inventions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  --bg-1: #f6f7fb;
+  --card: #ffffff;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f6f7ff;
+  --color-border-tertiary: #e9eaf6;
+  --color-border-secondary: #d7d9f0;
+  --color-text-primary: #0f1724;
+  --color-text-secondary: #6b7280;
+  --border-radius-md: 10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{overflow-x:hidden}
+body{
+  margin:0;
+  font-family:var(--font-sans);
+  background:linear-gradient(180deg,var(--bg-1),#eef2fb);
+  color:var(--color-text-primary);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:16px;
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+.quiz-wrap{padding:1.25rem;max-width:720px;width:100%;background:var(--card);border-radius:14px;box-shadow:0 8px 30px rgba(28,35,60,0.06);box-sizing:border-box;margin:0 auto}
+.progress-bar-bg{height:6px;background:var(--color-border-tertiary);border-radius:6px;margin-bottom:1.25rem;overflow:hidden}
+.progress-bar-fill{height:6px;background:#534AB7;border-radius:6px;transition:width 0.45s cubic-bezier(.2,.9,.2,1)}
+.question-label{font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.question-text{font-size:18px;font-weight:600;color:var(--color-text-primary);margin-bottom:1.25rem;line-height:1.4}
+.option-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:15px;color:var(--color-text-primary);cursor:pointer;transition:transform .08s ease,box-shadow .08s ease;word-break:break-word;white-space:normal}
+.option-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 18px rgba(83,74,183,0.08);border-color:var(--color-border-secondary)}
+.option-btn.correct{background:#EAF3DE;border-color:#639922;color:#1f4b09}
+.option-btn.wrong{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.option-letter{width:28px;height:28px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.option-btn.correct .option-letter{background:#639922;color:#fff}
+.option-btn.wrong .option-letter{background:#A32D2D;color:#fff}
+.feedback{border-radius:var(--border-radius-md);padding:12px 14px;font-size:14px;margin:0.9rem 0;line-height:1.5}
+.feedback.ok{background:#EAF3DE;color:#27500A;border:1px solid #639922}
+.feedback.ko{background:#FCEBEB;color:#501313;border:1px solid #A32D2D}
+.next-btn{margin-top:0.5rem;font-size:15px;padding:10px 16px;border-radius:10px;background:#534AB7;color:#fff;border:0;cursor:pointer}
+.next-btn:hover{filter:brightness(.98)}
+.score-wrap{text-align:center;padding:1.25rem 1rem}
+.score-big{font-size:48px;font-weight:700;color:var(--color-text-primary);margin:0.5rem 0}
+.score-label{font-size:15px;color:var(--color-text-secondary)}
+.medal{font-size:46px;margin-bottom:0.25rem}
+.restart-btn{margin-top:1.25rem;font-size:15px;padding:10px 28px;border-radius:10px;background:transparent;border:1px solid var(--color-border-secondary);cursor:pointer}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem}
+.score-live{font-size:13px;color:var(--color-text-secondary)}
+.cat-badge{display:inline-block;font-size:12px;padding:4px 12px;border-radius:999px;margin-bottom:0.75rem;background:#EEEDFE;color:#3C3489;border:1px solid #AFA9EC}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.25rem 0}
+.result-card{background:var(--color-background-secondary);border-radius:12px;padding:12px 14px;text-align:center}
+.result-card-val{font-size:22px;font-weight:700;color:var(--color-text-primary)}
+.result-card-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:6px}
+@media (max-width:520px){.quiz-wrap{padding:14px;border-radius:12px}.question-text{font-size:16px}.option-btn{font-size:14px;padding:10px}.results-grid{grid-template-columns:1fr}}
+</style>
+
+<div class="quiz-wrap">
+  <h2 class="sr-only">Quiz culture générale sur les inventions — 25 questions</h2>
+  <div id="quiz-container"></div>
+</div>
+
+<script>
+const allQuestions = [
+  { cat: "Communication", q: "Qui a inventé le téléphone en 1876 ?", opts: ["Thomas Edison", "Alexander Graham Bell", "Nikola Tesla", "Guglielmo Marconi"], a: 1, expl: "Alexander Graham Bell a breveté le téléphone le 7 mars 1876. Elisha Gray avait déposé une demande similaire le même jour, d'où une longue dispute de paternité." },
+  { cat: "Énergie", q: "Qui a perfectionné la machine à vapeur moderne en 1769 ?", opts: ["James Watt", "George Stephenson", "Denis Papin", "Robert Fulton"], a: 0, expl: "James Watt améliora considérablement la machine de Newcomen en 1769, permettant la révolution industrielle. L'unité de puissance « watt » porte son nom." },
+  { cat: "Numérique", q: "En quelle année Tim Berners-Lee a-t-il proposé le World Wide Web ?", opts: ["1983", "1989", "1995", "1991"], a: 1, expl: "Tim Berners-Lee proposa le Web en 1989 au CERN. Le premier site web est devenu public en 1991. Le Web ≠ Internet : Internet existait avant." },
+  { cat: "Sciences", q: "Qui a découvert la radioactivité artificielle en 1934 ?", opts: ["Marie Curie", "Irène Joliot-Curie", "Lise Meitner", "Hedy Lamarr"], a: 1, expl: "Irène Joliot-Curie et son mari Frédéric ont découvert la radioactivité artificielle en 1934, leur valant le Prix Nobel de chimie en 1935." },
+  { cat: "Imprimerie", q: "L'imprimerie à caractères mobiles en Europe a été inventée par :", opts: ["Léonard de Vinci", "Johannes Gutenberg", "Cai Lun", "Nicolas Jenson"], a: 1, expl: "Johannes Gutenberg inventa l'imprimerie à caractères mobiles en métal vers 1450. Cette invention révolutionna la diffusion du savoir en Europe." },
+  { cat: "Chimie", q: "Qui a inventé la dynamite en 1867 ?", opts: ["Alfred Nobel", "Louis Pasteur", "Humphry Davy", "Antoine Lavoisier"], a: 0, expl: "Alfred Nobel inventa la dynamite en 1867 en stabilisant la nitroglycérine avec de la kieselguhr. Les bénéfices de ses brevets financèrent les Prix Nobel." },
+  { cat: "Matériaux", q: "Quel pays est à l'origine de l'invention du papier ?", opts: ["Égypte", "Mésopotamie", "Chine", "Grèce"], a: 2, expl: "Le papier fut inventé en Chine vers le IIe siècle av. J.-C. Cai Lun en perfectionna la fabrication vers 105 apr. J.-C. sous la dynastie Han." },
+  { cat: "Électronique", q: "Qui a inventé le transistor, fondement de l'électronique moderne ?", opts: ["Bardeen, Brattain & Shockley", "Alan Turing", "Jack Kilby", "Gordon Moore"], a: 0, expl: "Le transistor fut inventé en 1947 par John Bardeen, Walter Brattain et William Shockley aux Bell Labs, leur valant le Prix Nobel de physique en 1956." },
+  { cat: "Médecine", q: "La pénicilline a été découverte accidentellement par :", opts: ["Louis Pasteur", "Alexander Fleming", "Robert Koch", "Joseph Lister"], a: 1, expl: "Alexander Fleming découvrit la pénicilline en 1928 en observant qu'une moisissure (Penicillium notatum) détruisait des bactéries dans sa boîte de Petri." },
+  { cat: "Médecine", q: "Qui a inventé le premier vaccin de l'histoire (contre la variole) ?", opts: ["Louis Pasteur", "Robert Koch", "Edward Jenner", "Joseph Lister"], a: 2, expl: "Edward Jenner développa le premier vaccin en 1796 en utilisant la vaccine (variole de la vache) pour immuniser contre la variole humaine." },
+  { cat: "Transport", q: "Qui a inventé l'automobile à moteur à essence en 1885 ?", opts: ["Henry Ford", "Karl Benz", "Gottlieb Daimler", "Nicéphore Niépce"], a: 1, expl: "Karl Benz déposa le brevet de la Benz Patent-Motorwagen en 1886, considérée comme la première vraie automobile à moteur à combustion interne." },
+  { cat: "Lumière", q: "L'ampoule électrique pratique a été perfectionnée et commercialisée par :", opts: ["Nikola Tesla", "Thomas Edison", "Joseph Swan", "Michael Faraday"], a: 1, expl: "Thomas Edison mit au point une ampoule durable avec un filament de bambou carbonisé en 1879 et développa tout un système électrique pour la commercialiser." },
+  { cat: "Aviation", q: "En quelle année les frères Wright ont-ils réalisé le premier vol motorisé ?", opts: ["1896", "1900", "1903", "1908"], a: 2, expl: "Le 17 décembre 1903, Orville Wright effectua le premier vol motorisé contrôlé à Kitty Hawk (Caroline du Nord), durant 12 secondes sur 37 mètres." },
+  { cat: "Communication", q: "Qui a inventé la radio (télégraphie sans fil) à la fin du XIXe siècle ?", opts: ["Thomas Edison", "Alexander Bell", "Guglielmo Marconi", "Heinrich Hertz"], a: 2, expl: "Guglielmo Marconi développa la première transmission radio longue distance vers 1895-1896 et traversa l'Atlantique en sans-fil en 1901." },
+  { cat: "Optique", q: "Qui est à l'origine de la photographie (première image fixe, 1826) ?", opts: ["Louis Daguerre", "Nicéphore Niépce", "George Eastman", "William Fox Talbot"], a: 1, expl: "Nicéphore Niépce réalisa la première photographie permanente vers 1826-1827 avec la « Vue depuis la fenêtre du Gras », nécessitant plusieurs heures d'exposition." },
+  { cat: "Numérique", q: "Qui est considéré comme le père de l'informatique moderne ?", opts: ["Bill Gates", "Alan Turing", "John von Neumann", "Claude Shannon"], a: 1, expl: "Alan Turing posa les bases théoriques de l'informatique avec la machine de Turing (1936) et brisa le code Enigma durant la Seconde Guerre mondiale." },
+  { cat: "Espace", q: "Quel pays a lancé le premier satellite artificiel, Spoutnik 1 ?", opts: ["États-Unis", "Allemagne", "URSS", "France"], a: 2, expl: "L'URSS lança Spoutnik 1 le 4 octobre 1957, créant la surprise mondiale et déclenchant la course à l'espace entre les superpuissances." },
+  { cat: "Chimie", q: "Le nylon, premier textile synthétique, a été inventé par :", opts: ["Leo Baekeland", "Wallace Carothers (DuPont)", "Hermann Staudinger", "Roy Plunkett"], a: 1, expl: "Wallace Carothers, chimiste chez DuPont, inventa le nylon en 1935. Le premier bas en nylon fut vendu en 1940 et connut un succès phénoménal." },
+  { cat: "Médecine", q: "Qui a inventé l'aspirine (acide acétylsalicylique) en 1897 ?", opts: ["Felix Hoffmann (Bayer)", "Louis Pasteur", "Paul Ehrlich", "Wilhelm Röntgen"], a: 0, expl: "Felix Hoffmann, chimiste chez Bayer, synthétisa l'aspirine en 1897. Elle reste l'un des médicaments les plus utilisés au monde plus de 125 ans après." },
+  { cat: "Physique", q: "Qui a découvert les rayons X en 1895 ?", opts: ["Marie Curie", "Ernest Rutherford", "Wilhelm Röntgen", "Henri Becquerel"], a: 2, expl: "Wilhelm Röntgen découvrit les rayons X le 8 novembre 1895 en étudiant des tubes à vide. Il reçut le tout premier Prix Nobel de physique en 1901." },
+  { cat: "Électricité", q: "Qui a inventé le générateur électrique (dynamo) en 1831 ?", opts: ["Nikola Tesla", "Thomas Edison", "Michael Faraday", "André-Marie Ampère"], a: 2, expl: "Michael Faraday découvrit le principe de l'induction électromagnétique en 1831, permettant la création de générateurs et de moteurs électriques." },
+  { cat: "Transport", q: "La locomotive à vapeur commerciale fut pionnièrement développée par :", opts: ["George Stephenson", "James Watt", "Richard Trevithick", "Isambard Brunel"], a: 0, expl: "George Stephenson construisit la Rocket en 1829, première locomotive à vapeur fiable. Il est considéré comme le père des chemins de fer modernes." },
+  { cat: "Alimentation", q: "Qui a inventé le procédé de pasteurisation ?", opts: ["Robert Koch", "Louis Pasteur", "Alexander Fleming", "Joseph Lister"], a: 1, expl: "Louis Pasteur mit au point la pasteurisation vers 1864 pour conserver le vin et la bière. Le procédé fut ensuite appliqué au lait pour éliminer les germes pathogènes." },
+  { cat: "Numérique", q: "Le premier microprocesseur commercial (Intel 4004) est sorti en :", opts: ["1965", "1971", "1975", "1969"], a: 1, expl: "L'Intel 4004, premier microprocesseur commercial, fut lancé le 15 novembre 1971. Conçu pour une calculatrice japonaise, il contenait 2 300 transistors." },
+  { cat: "Espace", q: "Qui a inventé la fusée à ergols liquides, base des fusées modernes ?", opts: ["Wernher von Braun", "Robert Goddard", "Konstantin Tsiolkovsky", "Sergei Korolev"], a: 1, expl: "Robert Goddard lança la première fusée à ergols liquides le 16 mars 1926 dans le Massachusetts. Ses travaux sont fondateurs pour toute l'astronautique moderne." }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let wrongCount = 0;
+
+// Timer settings
+const TIMER_DURATION = 30; // seconds per question
+let timeLeft = TIMER_DURATION;
+let timerInterval = null;
+
+function render() {
+  const container = document.getElementById('quiz-container');
+  if (current >= allQuestions.length) { showScore(container); return; }
+  const q = allQuestions[current];
+  const pct = Math.round((current / allQuestions.length) * 100);
+  const letters = ['A','B','C','D'];
+  container.innerHTML = `
+    <div class="top-bar">
+      <div class="question-label">Question ${current + 1} / ${allQuestions.length}</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="score-live"><i class="ti ti-star" aria-hidden="true"></i> ${score} / ${current}</div>
+        <div id="timer" aria-live="polite" style="font-weight:600;color:#534AB7">${TIMER_DURATION}s</div>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    <div class="cat-badge">${q.cat}</div>
+    <div class="question-text">${q.q}</div>
+    <div id="options">
+      ${q.opts.map((o, i) => `
+        <button class="option-btn" id="opt-${i}" onclick="choose(${i})">
+          <span class="option-letter">${letters[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div id="feedback"></div>
+    <div id="next-area"></div>
+  `;
+  // start timer for this question
+  resetTimer();
+  startTimer();
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+  stopTimer();
+  const q = allQuestions[current];
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  document.getElementById('opt-' + q.a).classList.add('correct');
+  if (idx === q.a) {
+    score++;
+  } else {
+    wrongCount++;
+    document.getElementById('opt-' + idx).classList.add('wrong');
+  }
+  document.getElementById('feedback').innerHTML = idx === q.a
+    ? `<div class="feedback ok"><i class="ti ti-check" aria-hidden="true"></i> <strong>Bravo !</strong> ${q.expl}</div>`
+    : `<div class="feedback ko"><i class="ti ti-x" aria-hidden="true"></i> <strong>Pas tout à fait.</strong> ${q.expl}</div>`;
+  document.getElementById('next-area').innerHTML =
+    `<button class="next-btn" onclick="nextQ()">${current < allQuestions.length - 1 ? 'Question suivante →' : 'Voir mon score →'}</button>`;
+}
+
+function handleTimeout() {
+  if (answered) return;
+  answered = true;
+  wrongCount++;
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  const q = allQuestions[current];
+  document.getElementById('opt-' + q.a).classList.add('correct');
+  document.getElementById('feedback').innerHTML = `<div class="feedback ko"><strong>Temps écoulé !</strong> ${q.expl}</div>`;
+  document.getElementById('next-area').innerHTML = `<button class="next-btn" onclick="nextQ()">${current < allQuestions.length - 1 ? 'Question suivante →' : 'Voir mon score →'}</button>`;
+}
+
+function startTimer(){
+  stopTimer();
+  timeLeft = TIMER_DURATION;
+  updateTimerUI();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft <= 0){
+      stopTimer();
+      handleTimeout();
+    }
+  },1000);
+}
+
+function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
+
+function resetTimer(){ stopTimer(); timeLeft = TIMER_DURATION; updateTimerUI(); }
+
+function updateTimerUI(){ const t = document.getElementById('timer'); if(t) t.textContent = `${timeLeft}s`; }
+
+function nextQ() { current++; answered = false; render(); }
+
+function showScore(container) {
+  const pct = Math.round((score / allQuestions.length) * 100);
+  let medal, msg;
+  if (pct === 100) { medal = '🏆'; msg = 'Score parfait ! Vous êtes un expert absolu des inventions !'; }
+  else if (pct >= 80) { medal = '🥇'; msg = 'Excellent ! Vous maîtrisez très bien l\'histoire des inventions.'; }
+  else if (pct >= 60) { medal = '🥈'; msg = 'Très bon résultat ! Encore quelques révisions et vous serez imbattable.'; }
+  else if (pct >= 40) { medal = '🥉'; msg = 'Pas mal ! Le monde des inventions n\'a pas fini de vous surprendre.'; }
+  else { medal = '📚'; msg = 'C\'est le moment d\'explorer l\'histoire fascinante des inventions !'; }
+  container.innerHTML = `
+    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%"></div></div>
+    <div class="score-wrap">
+      <div class="medal">${medal}</div>
+      <div class="score-big">${score} / ${allQuestions.length}</div>
+      <div class="score-label">${msg}</div>
+      <div class="results-grid">
+        <div class="result-card"><div class="result-card-val" style="color:#3B6D11">${score}</div><div class="result-card-lbl">Bonnes réponses</div></div>
+        <div class="result-card"><div class="result-card-val" style="color:#A32D2D">${wrongCount}</div><div class="result-card-lbl">Mauvaises réponses</div></div>
+        <div class="result-card"><div class="result-card-val">${pct}%</div><div class="result-card-lbl">Score</div></div>
+        <div class="result-card"><div class="result-card-val">${allQuestions.length}</div><div class="result-card-lbl">Questions au total</div></div>
+      </div>
+      <button class="restart-btn" onclick="restart()"><i class="ti ti-refresh" aria-hidden="true"></i> Recommencer</button>
+    </div>`;
+}
+
+function restart() { current = 0; score = 0; wrongCount = 0; answered = false; render(); }
+render();
+</script>
+</body>
+</html>
